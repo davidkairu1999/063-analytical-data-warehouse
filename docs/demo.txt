@@ -1,0 +1,232 @@
+Project 063 actual DuckDB demonstration (Darwin, Python 3.12.2)
+Owned local warehouse; 2 engine threads; 256 MB memory limit; external access disabled.
+
+$ warehouse init --db <owned-temp>/retail.duckdb
+{
+  "format": "project100-warehouse",
+  "version": 1
+}
+
+$ warehouse load --input batch-001.json --fail-after 2 (exit 2)
+{
+  "error": "injected failure after insert"
+}
+
+$ warehouse status (rolled-back batch)
+{
+  "batches": 0,
+  "dates": 0,
+  "order_lines": 0,
+  "products": 0,
+  "segments": 0
+}
+
+$ warehouse load --input batch-001.json
+{
+  "batch_id": "batch-001",
+  "inserted_dates": 3,
+  "inserted_lines": 3,
+  "inserted_products": 2,
+  "inserted_segments": 2,
+  "replayed": false
+}
+
+$ warehouse load --input batch-001.json (restart/replay)
+{
+  "batch_id": "batch-001",
+  "inserted_dates": 0,
+  "inserted_lines": 0,
+  "inserted_products": 0,
+  "inserted_segments": 0,
+  "replayed": true
+}
+
+$ warehouse load --input batch-002.json
+{
+  "batch_id": "batch-002",
+  "inserted_dates": 0,
+  "inserted_lines": 1,
+  "inserted_products": 0,
+  "inserted_segments": 0,
+  "replayed": false
+}
+
+$ warehouse status (separate-process persistence)
+{
+  "batches": 2,
+  "dates": 3,
+  "order_lines": 4,
+  "products": 2,
+  "segments": 2
+}
+
+$ warehouse report --kind monthly
+[
+  {
+    "line_count": 2,
+    "month": 1,
+    "revenue_cents": 2968,
+    "units": 6,
+    "year": 2026
+  },
+  {
+    "line_count": 2,
+    "month": 2,
+    "revenue_cents": 2234,
+    "units": 9,
+    "year": 2026
+  }
+]
+
+$ warehouse report --kind products
+[
+  {
+    "line_count": 2,
+    "name": "Synthetic Book",
+    "product_id": "p-book",
+    "revenue_cents": 3702,
+    "units": 3
+  },
+  {
+    "line_count": 2,
+    "name": "Synthetic Pen",
+    "product_id": "p-pen",
+    "revenue_cents": 1500,
+    "units": 12
+  }
+]
+
+$ warehouse report --kind categories
+[
+  {
+    "category": "books",
+    "line_count": 2,
+    "revenue_cents": 3702,
+    "units": 3
+  },
+  {
+    "category": "office",
+    "line_count": 2,
+    "revenue_cents": 1500,
+    "units": 12
+  }
+]
+
+$ warehouse report --kind segments
+[
+  {
+    "line_count": 2,
+    "name": "Retail",
+    "revenue_cents": 2968,
+    "segment_id": "retail",
+    "units": 6
+  },
+  {
+    "line_count": 2,
+    "name": "Wholesale",
+    "revenue_cents": 2234,
+    "segment_id": "wholesale",
+    "units": 9
+  }
+]
+
+$ warehouse report --kind top
+[
+  {
+    "line_count": 2,
+    "name": "Synthetic Book",
+    "product_id": "p-book",
+    "rank": 1,
+    "revenue_cents": 3702,
+    "units": 3
+  },
+  {
+    "line_count": 2,
+    "name": "Synthetic Pen",
+    "product_id": "p-pen",
+    "rank": 2,
+    "revenue_cents": 1500,
+    "units": 12
+  }
+]
+
+$ warehouse reconcile
+{
+  "category_revenue_cents": 5202,
+  "fact_lines": 4,
+  "fact_revenue_cents": 5202,
+  "incorrect_totals": 0,
+  "monthly_revenue_cents": 5202,
+  "ok": true,
+  "orphan_lines": 0,
+  "product_revenue_cents": 5202,
+  "segment_revenue_cents": 5202
+}
+
+$ warehouse explain (actual DuckDB EXPLAIN)
+╭─ Projection ──────────────────────────────────────╮
+│ Projections:                                      │
+│ __internal_decompress_integral_integer(#0, 2026), │
+│ CAST(#1 AS INTEGER), #2, #3, #4                   │
+│ ~1 row                                            │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Order By ──────────────┴─────────────────────────╮
+│ Order By: year ASC, month ASC                     │
+│ ~1 row                                            │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Projection ────────────┴─────────────────────────╮
+│ Projections:                                      │
+│ __internal_compress_integral_utinyint(#0, 2026),  │
+│ CAST(#1 AS TINYINT), #2, #3, #4                   │
+│ ~1 row                                            │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Projection ────────────┴─────────────────────────╮
+│ Projections:                                      │
+│ __internal_decompress_integral_integer(#0, 2026), │
+│ CAST(#1 AS INTEGER), #2, #3, #4                   │
+│ ~1 row                                            │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Perfect Hash Group By ─┴─────────────────────────╮
+│ Groups: #0, #1                                    │
+│ Aggregates: count_star(), sum(#2), sum(#3)        │
+│ ~1 row                                            │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Projection ────────────┴─────────────────────────╮
+│ Projections: year_number, month_number, quantity, │
+│              total_cents                          │
+│ ~4 rows                                           │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Projection ────────────┴─────────────────────────╮
+│ Projections: #0, #1, #3, CAST(#2 AS TINYINT)      │
+│ ~4 rows                                           │
+╰─────────────────────────┬─────────────────────────╯
+╭─ Hash Join ─────────────┴─────────────────────────╮
+│ Join Type: INNER                                  │
+│ Conditions: date_key = date_key                   │
+│ ~4 rows                                           │
+╰─────────────────────────┬─────────────────────────╯
+                          ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+╭─ Hash Join ─────────────┴─────────────────────────╮                                                          ╭─ Projection ────────────┴────────────────────────╮
+│ Join Type: INNER                                  │                                                          │ Projections:                                     │
+│ Conditions: segment_id = segment_id               │                                                          │ #0, #1, #2,                                      │
+│ ~4 rows                                           │                                                          │ __internal_compress_integral_utinyint(#1, 2026)  │
+╰─────────────────────────┬─────────────────────────╯                                                          │ ~3 rows                                          │
+                          ├─────────────────────────────────────────────────────────────────╮                  ╰─────────────────────────┬────────────────────────╯
+╭─ Hash Join ─────────────┴─────────────────────────╮                      ╭─ Seq Scan ─────┴───────────────╮  ╭─ Seq Scan ──────────────┴────────────────────────╮
+│ Join Type: INNER                                  │                      │ Table: retail.main.dim_segment │  │ Table: retail.main.dim_date                      │
+│ Conditions: product_id = product_id               │                      │ Type: Sequential Scan          │  │ Type: Sequential Scan                            │
+│ ~4 rows                                           │                      │ Projections: segment_id        │  │ Projections: date_key, year_number, month_number │
+╰─────────────────────────┬─────────────────────────╯                      │ ~2 rows                        │  │ ~3 rows                                          │
+                          ├─────────────────────────────────────────────╮  ╰────────────────────────────────╯  ╰──────────────────────────────────────────────────╯
+╭─ Seq Scan ──────────────┴─────────────────────────╮  ╭─ Seq Scan ─────┴───────────────╮
+│ Table: retail.main.fact_order_line                │  │ Table: retail.main.dim_product │
+│ Type: Sequential Scan                             │  │ Type: Sequential Scan          │
+│ Projections: date_key, product_id, segment_id,    │  │ Projections: product_id        │
+│              quantity, total_cents                │  │ ~2 rows                        │
+│ ~4 rows                                           │  ╰────────────────────────────────╯
+╰───────────────────────────────────────────────────╯
+
+
+VERIFIED: real DuckDB; 4 fact rows; January 2968 cents; February 2234 cents; total 5202 cents.
+VERIFIED: rollback, restart/replay, all aggregation totals and actual SQL execution plan.
+VERIFIED: source hashes/mtimes unchanged; owned temporary warehouse and sidecars removed.

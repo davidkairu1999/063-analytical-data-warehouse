@@ -1,0 +1,36 @@
+{
+  "title": "Analytical Data Warehouse",
+  "description": "A genuine DuckDB retail star schema with transactional batches, exact integer-cent analytics, repeat-safe ingestion, reconciliation and inspectable SQL execution plans. Personal learning remains pending.",
+  "technologies": [
+    "Python 3.12",
+    "DuckDB 2.0.1",
+    "SQL",
+    "JSON",
+    "SHA-256",
+    "pytest",
+    "GitHub Actions"
+  ],
+  "architecture": "Bounded validated JSON batches populate date, product and customer-segment dimensions plus order-line facts in one owned DuckDB transaction. Fixed parameterized queries produce deterministic analytics, while a shared read snapshot reconciles aggregation totals and EXPLAIN reveals the actual physical plan.",
+  "challenges": [
+    "Defining fact grain and dimension relationships that avoid analytical join fanout.",
+    "Separating exact-byte batch replay from stable-entity idempotency without permitting conflicting updates.",
+    "Publishing an owned DuckDB file exclusively and preserving all data on transaction failure."
+  ],
+  "decisions": [
+    "Keep exact sale-time unit cents on immutable order-line facts with generated UTC date keys.",
+    "Use complete input dimension references and atomic dimension/fact/batch metadata loading.",
+    "Limit DuckDB threads/memory and disable external access and automatic extensions; expose only predefined parameterized SQL."
+  ],
+  "limitations": [
+    "Educational local DuckDB warehouse; no distributed-writer or production-scale claim.",
+    "Immutable dimensions; Type 2 product history is reserved and unimplemented.",
+    "Engine memory cap is not a whole-process cap; hostile filesystem races and power-loss certification are outside scope."
+  ],
+  "challenge": "Implement a Type 2 slowly changing product dimension with nonoverlapping validity intervals and as-of fact joins. Reserved; unimplemented.",
+  "resume_draft": "Built a DuckDB retail star schema with transactional batch ingestion, exact integer-cent analytics, SHA-256 replay controls, parameterized reports, aggregation reconciliation and actual SQL-plan inspection verified against hand-calculated results.",
+  "learningOutcomes": [
+    "Pending personal review: fact grain, star-schema joins and valid additive measures.",
+    "Pending personal walkthrough: trace transactional batch replay, reconciliation and actual EXPLAIN plans.",
+    "Pending independent practice: Type 2 product dimensions with nonoverlapping intervals and as-of joins."
+  ]
+}

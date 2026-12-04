@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "batch_id": "batch-002",
+  "products": [
+    {
+      "product_id": "p-book",
+      "name": "Synthetic Book",
+      "category": "Books"
+    },
+    {
+      "product_id": "p-pen",
+      "name": "Synthetic Pen",
+      "category": "Office"
+    }
+  ],
+  "segments": [
+    {
+      "segment_id": "retail",
+      "name": "Retail"
+    },
+    {
+      "segment_id": "wholesale",
+      "name": "Wholesale"
+    }
+  ],
+  "order_lines": [
+    {
+      "line_id": "line-004",
+      "order_id": "order-line-004",
+      "product_id": "p-pen",
+      "segment_id": "wholesale",
+      "order_date": "2026-02-01",
+      "quantity": 8,
+      "unit_cents": 125
+    }
+  ]
+}

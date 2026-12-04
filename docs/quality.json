@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "checks": {
+    "lint": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0
+    },
+    "tests": {
+      "exit_code": 0
+    },
+    "dependency-consistency": {
+      "exit_code": 0
+    },
+    "audit": {
+      "exit_code": 0
+    },
+    "build": {
+      "exit_code": 0
+    },
+    "installed-wheel": {
+      "exit_code": 0
+    }
+  },
+  "tests": {
+    "tests": 92,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "coverage": {
+    "covered_lines": 275,
+    "num_statements": 279,
+    "percent_covered": 98.43342036553524,
+    "percent_covered_display": "98",
+    "missing_lines": 4,
+    "excluded_lines": 0,
+    "percent_statements_covered": 98.5663082437276,
+    "percent_statements_covered_display": "99",
+    "num_branches": 104,
+    "num_partial_branches": 2,
+    "covered_branches": 102,
+    "missing_branches": 2,
+    "percent_branches_covered": 98.07692307692308,
+    "percent_branches_covered_display": "98"
+  },
+  "audit": {
+    "distributions": 40,
+    "findings": 0
+  },
+  "packaging": {
+    "status": "PASS",
+    "python": "3.12.2",
+    "platform": "macOS-26.7.4-arm64-arm-64bit",
+    "wheel_sha256": "ff5dc4fb756c9b2405c3c17b2552d5d1044b7054d920f3cecd5e1a45b7b10a32",
+    "source_archive_sha256": "af92c59eff36b6d0446bc49819d1b0509ca735cf72f4185cd792a3632e06ae56",
+    "source_archive_contents_verified": true,
+    "imported_from_installed_environment": true,
+    "demo_passed": true,
+    "temporary_environment_removed": true
+  }
+}
